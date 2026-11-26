@@ -687,13 +687,22 @@ export function renderDashboardHtml(): string {
   <div class="action-presets-bar">
     <span class="preset-label">Trigger Real-Time Ingress:</span>
     <button class="btn btn-primary" onclick="simulateVoiceNote('LOGISTICS')">
-      🎙️ Simulate Driver Voice Note (BlackBuck)
+      🚚 BlackBuck Voice Note
     </button>
-    <button class="btn btn-emerald" onclick="simulateLorryReceipt()">
-      📄 Simulate Lorry Receipt Photo (Bhiwandi Hub)
+    <button class="btn btn-emerald" onclick="simulateImageOCR('LOGISTICS')">
+      📄 BlackBuck LR OCR
     </button>
-    <button class="btn" onclick="simulateVoiceNote('HEALTHCARE_INSURANCE')">
-      🏥 Simulate Hospital Emergency (Plum Insurance)
+    <button class="btn" style="background-color: #0369a1; border-color: #0284c7; color: #fff;" onclick="simulateVoiceNote('HEALTHCARE_INSURANCE')">
+      🏥 Plum Cashless Voice
+    </button>
+    <button class="btn" style="background-color: #7c3aed; border-color: #8b5cf6; color: #fff;" onclick="simulateVoiceNote('HOSPITALITY')">
+      🏨 Treebo Hotel Voice
+    </button>
+    <button class="btn" style="background-color: #b45309; border-color: #d97706; color: #fff;" onclick="simulateImageOCR('HOSPITALITY')">
+      📄 Treebo Vendor PO OCR
+    </button>
+    <button class="btn" style="background-color: #dc2626; border-color: #ef4444; color: #fff;" onclick="simulateNoiseBreaker()">
+      ⚡ Highway Noise Fallback
     </button>
   </div>
 
@@ -925,9 +934,9 @@ export function renderDashboardHtml(): string {
       }
     }
 
-    // Simulation: Lorry Receipt Image Ingress
-    async function simulateLorryReceipt() {
-      showToast('Preprocessing image and running Vision OCR in RAM...', '📄');
+    // Simulation: Image OCR Ingress (Logistics Lorry Receipt or Hospitality Repair PO)
+    async function simulateImageOCR(domain = 'LOGISTICS') {
+      showToast('Preprocessing image and running Vision OCR in RAM (' + domain + ')...', '📄');
 
       try {
         const res = await fetch('/v1/messages/multimodal/process', {
@@ -935,8 +944,33 @@ export function renderDashboardHtml(): string {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             mediaType: 'IMAGE_DOCUMENT',
-            domainCategory: 'LOGISTICS',
+            domainCategory: domain,
             messageId: 'wamid_img_' + Date.now()
+          })
+        });
+
+        const data = await res.json();
+        currentExtractionId = data.extractionId;
+        renderMessageItem(data, domain);
+        updateInspector(data);
+      } catch (err) {
+        showToast('Error processing image: ' + err.message, '❌');
+      }
+    }
+
+    // Simulation: Highway Truck Noise Circuit Breaker (Deepgram -> Groq Whisper Fallback)
+    async function simulateNoiseBreaker() {
+      showToast('Simulating heavy truck engine background noise (>85dB)...', '⚡');
+
+      try {
+        const res = await fetch('/v1/messages/multimodal/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mediaType: 'VOICE_NOTE',
+            domainCategory: 'LOGISTICS',
+            simulateNoise: true,
+            messageId: 'wamid_noise_' + Date.now()
           })
         });
 
@@ -944,8 +978,9 @@ export function renderDashboardHtml(): string {
         currentExtractionId = data.extractionId;
         renderMessageItem(data, 'LOGISTICS');
         updateInspector(data);
+        showToast('Circuit Breaker Tripped! Automatically failed over to Groq Whisper-large-v3.', '🛡️');
       } catch (err) {
-        showToast('Error processing image: ' + err.message, '❌');
+        showToast('Error in circuit breaker test: ' + err.message, '❌');
       }
     }
 
@@ -958,7 +993,11 @@ export function renderDashboardHtml(): string {
       msgDiv.className = 'message-bubble';
       msgDiv.id = 'msg_' + data.messageId;
 
-      const sender = domain === 'LOGISTICS' ? 'Ramesh Singh (Truck Driver)' : 'Rahul Sharma (Corporate HR)';
+      const sender = domain === 'LOGISTICS'
+        ? 'Ramesh Singh (Truck Driver • BlackBuck Fleet)'
+        : domain === 'HOSPITALITY'
+        ? 'Prakash Rao (Treebo Indiranagar Property Mgr)'
+        : 'Rahul Sharma (Corporate HR • Plum Account)';
       const transcriptId = 'transcript_' + data.extractionId;
 
       // Word tokens HTML
@@ -984,6 +1023,15 @@ export function renderDashboardHtml(): string {
       }
       if (payload.entities.policyOrUHIDNumbers?.length) {
         entityChipsHtml += \`<div class="entity-chip"><span>🏥 UHID:</span> <strong>\${payload.entities.policyOrUHIDNumbers[0]}</strong> <span class="check">✓</span></div>\`;
+      }
+      if (payload.entities.roomOrUnitNumbers?.length) {
+        entityChipsHtml += \`<div class="entity-chip"><span>🏨 Unit:</span> <strong>\${payload.entities.roomOrUnitNumbers[0]}</strong> <span class="check">✓</span></div>\`;
+      }
+      if (payload.entities.financialAmounts?.length) {
+        entityChipsHtml += \`<div class="entity-chip"><span>💰 Amount:</span> <strong>\${payload.entities.financialAmounts[0].currency} \${payload.entities.financialAmounts[0].amount.toLocaleString('en-IN')}</strong></div>\`;
+      }
+      if (payload.entities.gstinNumbers?.length) {
+        entityChipsHtml += \`<div class="entity-chip"><span>🏛️ GSTIN:</span> <strong>\${payload.entities.gstinNumbers[0]}</strong> <span class="check">✓</span></div>\`;
       }
       if (payload.entities.locations?.length) {
         entityChipsHtml += \`<div class="entity-chip"><span>📍 Loc:</span> \${payload.entities.locations[0]}</div>\`;

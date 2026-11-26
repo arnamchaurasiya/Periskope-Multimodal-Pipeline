@@ -50,6 +50,21 @@ export class AutomationEngine {
         { type: 'SEND_WEBHOOK', payload: { endpoint: 'https://hooks.slack.com/services/periskope/hospital-sla', channel: '#emergency-claims' } },
       ],
     },
+    {
+      id: 'rule_hospitality_maintenance_escalation',
+      name: 'Treebo Hotel Property Maintenance Escalation',
+      trigger: 'message.multimodal_analyzed',
+      conditions: [
+        { field: 'domainCategory', operator: 'EQUALS', value: 'HOSPITALITY' },
+        { field: 'urgencyLevel', operator: 'IN', value: ['HIGH', 'CRITICAL'] },
+      ],
+      actions: [
+        { type: 'ADD_LABEL', payload: { label: 'HOTEL_MAINTENANCE_ESCALATION' } },
+        { type: 'ASSIGN_QUEUE', payload: { queueName: 'Treebo Facilities & Property Team' } },
+        { type: 'SEND_WEBHOOK', payload: { endpoint: 'https://hooks.slack.com/services/periskope/treebo-maintenance', channel: '#treebo-maintenance' } },
+        { type: 'POST_REPLY', payload: { template: 'AUTO_ACK_PROPERTY_MAINTENANCE' } },
+      ],
+    },
   ];
 
   private static executionLogs: AutomationExecutionResult[] = [];

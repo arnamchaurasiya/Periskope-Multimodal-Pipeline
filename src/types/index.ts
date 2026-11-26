@@ -19,11 +19,14 @@ export interface ExtractedEntities {
   trackingOrLRNumbers?: string[];
   eWayBillNumbers?: string[];
   vehiclePlateNumbers?: string[];
+  upiUtrNumbers?: string[];
   financialAmounts?: Array<{ currency: string; amount: number; description: string }>;
   policyOrUHIDNumbers?: string[];
   personOrDriverNames?: string[];
   locations?: string[];
+  roomOrUnitNumbers?: string[];
   issueDescription?: string;
+  gstinNumbers?: string[];
   validationFlags?: Record<string, { isValid: boolean; warning?: string }>;
 }
 

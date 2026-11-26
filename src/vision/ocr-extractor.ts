@@ -98,6 +98,64 @@ export class VisionOcrExtractor {
         entities,
         recommendedActions,
       };
+    } else if (domain === 'HOSPITALITY') {
+      // Hospitality / Treebo Hotels Maintenance & Invoices
+      const entities: ExtractedEntities = {
+        invoiceNumbers: ['TRB-VEN-4091'],
+        locations: ['Treebo Grand Indiranagar'],
+        roomOrUnitNumbers: ['Room 304'],
+        financialAmounts: [{ currency: 'INR', amount: 18500, description: 'AC compressor replacement and coolant recharge' }],
+        gstinNumbers: ['29AABCC1234D1Z5'],
+        personOrDriverNames: ['CoolAir Solutions Pvt Ltd'],
+        issueDescription: 'Air conditioning compressor failure causing severe refrigerant leak in Room 304',
+      };
+
+      const recommendedActions: RecommendedAction[] = [
+        {
+          actionId: 'act_approve_maintenance_ticket',
+          label: 'Generate Hotel Maintenance Ticket',
+          actionType: 'CREATE_TICKET',
+          prefilledPayload: {
+            title: 'AC Failure & Leak: Treebo Grand Indiranagar (Room 304)',
+            priority: 'HIGH',
+            property: 'Treebo Grand Indiranagar',
+            roomNumber: '304',
+            vendorQuote: 18500,
+            quotationRef: 'TRB-VEN-4091',
+          },
+        },
+        {
+          actionId: 'act_sync_hotel_erp',
+          label: 'Approve PO in Facilities ERP',
+          actionType: 'SYNC_TO_ERP',
+          prefilledPayload: {
+            erpSystem: 'TREEBO_FACILITIES_ERP',
+            referenceDocument: 'TRB-VEN-4091',
+            propertyId: 'TRB-BLR-014',
+            costCenter: 'ROOM_MAINTENANCE',
+            approvedAmount: 18500,
+          },
+        },
+        {
+          actionId: 'act_draft_property_reply',
+          label: 'Draft Approval Reply to Property Mgr',
+          actionType: 'DRAFT_REPLY',
+          prefilledPayload: {
+            replyText: 'Quotation #TRB-VEN-4091 for INR 18,500 approved for Room 304. Maintenance ticket assigned to CoolAir Solutions technician. Please facilitate bay access.',
+          },
+        },
+      ];
+
+      payload = {
+        mediaType: 'IMAGE_DOCUMENT',
+        languageDetected: 'en-IN',
+        overallConfidence: 0.981,
+        executiveSummary: 'CoolAir Solutions vendor repair quotation #TRB-VEN-4091 for emergency AC compressor overhaul at Treebo Grand Indiranagar Room 304 (Cost: INR 18,500).',
+        urgencyLevel: 'HIGH',
+        domainCategory: 'HOSPITALITY',
+        entities,
+        recommendedActions,
+      };
     } else {
       // Healthcare / Insurance
       const entities: ExtractedEntities = {

@@ -71,6 +71,26 @@ async function runPhase4Tests() {
     assert(healthAuto.rulesTriggered.includes('Emergency Cashless Admission Immediate SLA Escalation'), 'Healthcare critical admission rule triggered');
     assert(healthAuto.actionsExecuted.some((a) => a.payload.label === 'CRITICAL_CASHLESS_ADMISSION'), 'Critical admission label applied');
 
+    console.log('\n[Test 2b] Automation Rules Triggering on Treebo Hotel Maintenance Escalation...');
+    const hospitalityPayload: ExtractedMultimodalPayload = {
+      mediaType: 'VOICE_NOTE',
+      languageDetected: 'hi-Latn',
+      overallConfidence: 0.98,
+      executiveSummary: 'Treebo Grand Indiranagar Room 304 AC compressor leak. Quote TRB-VEN-4091.',
+      urgencyLevel: 'HIGH',
+      domainCategory: 'HOSPITALITY',
+      entities: {
+        invoiceNumbers: ['TRB-VEN-4091'],
+        roomOrUnitNumbers: ['Room 304'],
+      },
+      recommendedActions: [],
+    };
+
+    const hospAuto = AutomationEngine.evaluateAndExecute(hospitalityPayload);
+    assert(hospAuto.rulesTriggered.includes('Treebo Hotel Property Maintenance Escalation'), 'Treebo maintenance escalation rule triggered');
+    assert(hospAuto.actionsExecuted.some((a) => a.payload.label === 'HOTEL_MAINTENANCE_ESCALATION'), 'Property escalation label applied');
+    assert(hospAuto.actionsExecuted.some((a) => a.payload.queueName === 'Treebo Facilities & Property Team'), 'Assigned to Treebo Facilities & Property Team');
+
     console.log('\n[Test 3] Non-Matching Low Urgency Payload (Zero False Alarms)...');
     const lowUrgencyPayload: ExtractedMultimodalPayload = {
       mediaType: 'VOICE_NOTE',
@@ -85,7 +105,7 @@ async function runPhase4Tests() {
 
     const lowAuto = AutomationEngine.evaluateAndExecute(lowUrgencyPayload);
     assert(lowAuto.rulesTriggered.length === 0, 'Zero rules triggered for non-emergency routine message');
-    assert(AutomationEngine.getExecutionLogs().length === 2, 'Execution logs audit trail preserved');
+    assert(AutomationEngine.getExecutionLogs().length === 3, 'Execution logs audit trail preserved (3 events logged)');
 
     // ------------------------------------------------------------------------
     // Part B: Hosted MCP Server Tests

@@ -110,6 +110,27 @@ async function runPhase5Tests() {
 
     const extractionId = processRes.data.extractionId;
 
+    // Test 3b: Treebo Hospitality Voice Note & Image OCR Ingress
+    console.log('\n[Test 3b] Treebo Hospitality Property Maintenance Pipeline...');
+    const treeboMsgId = `wamid_TREEBO_${Date.now()}`;
+    const treeboRes = await httpRequest(TEST_PORT, '/v1/messages/multimodal/process', 'POST', {
+      mediaType: 'VOICE_NOTE',
+      domainCategory: 'HOSPITALITY',
+      messageId: treeboMsgId,
+    });
+    assert(treeboRes.status === 200, 'HTTP 200 OK from Treebo voice processing');
+    assert(treeboRes.data.payload.domainCategory === 'HOSPITALITY', 'Domain is HOSPITALITY');
+    assert(treeboRes.data.payload.entities.invoiceNumbers[0] === 'TRB-VEN-4091', 'Treebo repair quotation #TRB-VEN-4091 extracted');
+    assert(treeboRes.data.automationRulesTriggered.includes('Treebo Hotel Property Maintenance Escalation'), 'Treebo automation rule triggered');
+
+    const treeboImgRes = await httpRequest(TEST_PORT, '/v1/messages/multimodal/process', 'POST', {
+      mediaType: 'IMAGE_DOCUMENT',
+      domainCategory: 'HOSPITALITY',
+      messageId: `wamid_treebo_img_${Date.now()}`,
+    });
+    assert(treeboImgRes.status === 200, 'HTTP 200 OK from Treebo image OCR');
+    assert(treeboImgRes.data.payload.entities.financialAmounts[0].amount === 18500, 'Vendor repair quote INR 18,500 accurately extracted');
+
     // Test 4: GET /v1/messages/:messageId/synopsis
     console.log('\n[Test 4] Synopsis Retrieval by Message ID...');
     const synopsisRes = await httpRequest(TEST_PORT, `/v1/messages/${messageId}/synopsis`);

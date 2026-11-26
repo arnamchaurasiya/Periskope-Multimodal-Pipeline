@@ -92,6 +92,8 @@ export class ApiRouter {
           const boostKeywords =
             domain === 'LOGISTICS'
               ? ['E-Way Bill:3', 'Lorry Receipt:3', 'challan:2', 'toll plaza:2', 'breakdown:2']
+              : domain === 'HOSPITALITY'
+              ? ['Treebo:3', 'Indiranagar:2', 'compressor:3', 'AC repair:3', 'checkout:2', 'quotation:2']
               : ['cashless:3', 'pre-auth:3', 'discharge summary:3', 'TPA:2'];
 
           const sttResult = await MultilingualSttEngine.transcribe(
@@ -155,6 +157,58 @@ export class ApiRouter {
                     referenceDocument: 'INV-9902',
                     truck: 'MH-12-RN-8841',
                     holdReason: 'EWAY_DOC_HOLD',
+                  },
+                },
+              ],
+              wordTimestamps,
+            };
+          } else if (domain === 'HOSPITALITY') {
+            extractedPayload = {
+              mediaType: 'VOICE_NOTE',
+              durationSeconds: 15.0,
+              languageDetected: detectedLanguage,
+              overallConfidence: confidenceScore,
+              executiveSummary: 'Treebo Grand Indiranagar property manager reports severe AC compressor failure and refrigerant leak in Room 304. Vendor quotation #TRB-VEN-4091 from CoolAir Solutions for INR 18,500 requires immediate approval.',
+              urgencyLevel: 'HIGH',
+              domainCategory: 'HOSPITALITY',
+              entities: {
+                invoiceNumbers: ['TRB-VEN-4091'],
+                locations: ['Treebo Grand Indiranagar'],
+                roomOrUnitNumbers: ['Room 304'],
+                financialAmounts: [{ currency: 'INR', amount: 18500, description: 'AC repair quotation' }],
+                issueDescription: 'AC compressor leak in Room 304 with guest checkout escalation risk',
+              },
+              recommendedActions: [
+                {
+                  actionId: 'act_approve_maintenance_ticket',
+                  label: 'Generate Hotel Maintenance Ticket',
+                  actionType: 'CREATE_TICKET',
+                  prefilledPayload: {
+                    title: 'AC Failure & Leak: Treebo Grand Indiranagar (Room 304)',
+                    priority: 'HIGH',
+                    property: 'Treebo Grand Indiranagar',
+                    roomNumber: '304',
+                    vendorQuote: 18500,
+                    quotationRef: 'TRB-VEN-4091',
+                  },
+                },
+                {
+                  actionId: 'act_sync_hotel_erp',
+                  label: 'Approve PO in Facilities ERP',
+                  actionType: 'SYNC_TO_ERP',
+                  prefilledPayload: {
+                    erpSystem: 'TREEBO_FACILITIES_ERP',
+                    referenceDocument: 'TRB-VEN-4091',
+                    propertyId: 'TRB-BLR-014',
+                    approvedAmount: 18500,
+                  },
+                },
+                {
+                  actionId: 'act_draft_property_reply',
+                  label: 'Draft Approval Reply to Property Mgr',
+                  actionType: 'DRAFT_REPLY',
+                  prefilledPayload: {
+                    replyText: 'Quotation #TRB-VEN-4091 for INR 18,500 approved for Room 304. Maintenance ticket assigned to CoolAir Solutions technician. Please facilitate bay access.',
                   },
                 },
               ],

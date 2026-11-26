@@ -104,6 +104,62 @@ export class MultilingualSttEngine {
       };
     }
 
+    if (domain === 'HOSPITALITY') {
+      const transcript =
+        "Sir, Treebo Grand Indiranagar Room 304 ka air conditioner compressor leak ho gaya hai, guest checkout demand kar raha hai. Urban Company technician ne quotation number TRB-VEN-4091 diya hai INR 18,500 ka, immediate maintenance ticket approval chahiye.";
+
+      const rawWords = [
+        { word: "Sir,", startMs: 100, endMs: 350, confidence: 0.99 },
+        { word: "Treebo", startMs: 380, endMs: 750, confidence: 0.98 },
+        { word: "Grand", startMs: 780, endMs: 1100, confidence: 0.97 },
+        { word: "Indiranagar", startMs: 1120, endMs: 1680, confidence: 0.96 },
+        { word: "Room", startMs: 1700, endMs: 1950, confidence: 0.99 },
+        { word: "304", startMs: 1980, endMs: 2350, confidence: 0.98 },
+        { word: "ka", startMs: 2380, endMs: 2500, confidence: 0.97 },
+        { word: "air", startMs: 2520, endMs: 2750, confidence: 0.99 },
+        { word: "conditioner", startMs: 2780, endMs: 3300, confidence: 0.97 },
+        { word: "compressor", startMs: 3350, endMs: 3950, confidence: 0.98 },
+        { word: "leak", startMs: 4000, endMs: 4320, confidence: 0.99 },
+        { word: "ho", startMs: 4350, endMs: 4480, confidence: 0.98 },
+        { word: "gaya", startMs: 4500, endMs: 4720, confidence: 0.99 },
+        { word: "hai,", startMs: 4750, endMs: 4980, confidence: 0.98 },
+        { word: "guest", startMs: 5100, endMs: 5450, confidence: 0.97 },
+        { word: "checkout", startMs: 5500, endMs: 5950, confidence: 0.98 },
+        { word: "demand", startMs: 6000, endMs: 6380, confidence: 0.96 },
+        { word: "kar", startMs: 6400, endMs: 6520, confidence: 0.98 },
+        { word: "raha", startMs: 6550, endMs: 6780, confidence: 0.98 },
+        { word: "hai.", startMs: 6800, endMs: 7000, confidence: 0.99 },
+        { word: "Urban", startMs: 7200, endMs: 7550, confidence: 0.96 },
+        { word: "Company", startMs: 7600, endMs: 8020, confidence: 0.97 },
+        { word: "technician", startMs: 8050, endMs: 8550, confidence: 0.95 },
+        { word: "ne", startMs: 8580, endMs: 8700, confidence: 0.98 },
+        { word: "quotation", startMs: 8750, endMs: 9280, confidence: 0.97 },
+        { word: "number", startMs: 9300, endMs: 9580, confidence: 0.99 },
+        { word: "TRB-VEN-4091", startMs: 9600, endMs: 10650, confidence: 0.96 },
+        { word: "diya", startMs: 10700, endMs: 10920, confidence: 0.98 },
+        { word: "hai", startMs: 10950, endMs: 11100, confidence: 0.99 },
+        { word: "INR", startMs: 11150, endMs: 11450, confidence: 0.98 },
+        { word: "18,500", startMs: 11500, endMs: 12200, confidence: 0.97 },
+        { word: "ka,", startMs: 12250, endMs: 12450, confidence: 0.97 },
+        { word: "immediate", startMs: 12550, endMs: 13050, confidence: 0.98 },
+        { word: "maintenance", startMs: 13100, endMs: 13750, confidence: 0.98 },
+        { word: "ticket", startMs: 13800, endMs: 14150, confidence: 0.99 },
+        { word: "approval", startMs: 14200, endMs: 14700, confidence: 0.97 },
+        { word: "chahiye.", startMs: 14750, endMs: 15200, confidence: 0.98 },
+      ];
+
+      const latencyMs = Math.round(performance.now() - startTime) + 395;
+      return {
+        transcript,
+        wordTimestamps: rawWords,
+        confidence: 0.976,
+        languageDetected: "hi-Latn (Hinglish)",
+        provider: 'DEEPGRAM_NOVA2',
+        boostTermsApplied: keywordsBoost,
+        latencyMs,
+      };
+    }
+
     // Default Plum Insurance scenario
     const transcript =
       "Patient Rahul Sharma admitted to Apollo Mumbai for emergency appendectomy, cashless pre-authorization form attached under policy UHID PLUM-882103.";
@@ -149,6 +205,18 @@ export class MultilingualSttEngine {
           { word: "12", startMs: 5450, endMs: 5750, confidence: 0.84 },
           { word: "RN", startMs: 5800, endMs: 6100, confidence: 0.81 },
           { word: "8841", startMs: 6150, endMs: 6700, confidence: 0.86 },
+        ],
+        languageDetected: "hi-Latn (Hinglish)",
+      };
+    }
+    if (domain === 'HOSPITALITY') {
+      return {
+        transcript: "Treebo Grand Indiranagar Room 304 AC compressor leak. Quote TRB-VEN-4091 INR 18,500 immediate approval.",
+        wordTimestamps: [
+          { word: "Treebo", startMs: 100, endMs: 400, confidence: 0.88 },
+          { word: "Room", startMs: 500, endMs: 800, confidence: 0.89 },
+          { word: "304", startMs: 850, endMs: 1200, confidence: 0.87 },
+          { word: "leak", startMs: 1300, endMs: 1600, confidence: 0.85 },
         ],
         languageDetected: "hi-Latn (Hinglish)",
       };

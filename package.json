@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --experimental-strip-types src/app.ts",
+    "demo": "node --experimental-strip-types tests/demo-pitch-testcases.ts",
     "test": "node --experimental-strip-types tests/run-all.ts",
     "test:phase1": "node --experimental-strip-types tests/phase1-audio.test.ts",
     "test:phase2": "node --experimental-strip-types tests/phase2-vision.test.ts",

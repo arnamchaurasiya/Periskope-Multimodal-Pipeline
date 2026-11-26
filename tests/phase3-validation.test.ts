@@ -57,6 +57,13 @@ async function runPhase3Tests() {
     assert(tamperedGstin.isValid === false, 'Tampered check digit caught by Mod-36 checksum');
     assert(tamperedGstin.reason?.includes('checksum mismatch') === true, 'Descriptive error reason provided', tamperedGstin.reason);
 
+    // Test 3b: Indian UPI UTR 12-Digit Reference Validation
+    console.log('\n[Test 3b] Indian UPI UTR 12-Digit Reference Number Verification...');
+    const validUtr = EntityValidator.validateUPIUTR('432109876543');
+    assert(validUtr.isValid === true, '12-digit UPI UTR accepted', validUtr.normalized);
+    const invalidUtr = EntityValidator.validateUPIUTR('4321098');
+    assert(invalidUtr.isValid === false, 'Invalid short UPI UTR correctly rejected (7 digits)');
+
     // Test 4: Comprehensive Entity Cleansing & Flagging
     console.log('\n[Test 4] Payload Entity Cleansing & Amber Warning Badges...');
     const rawEntities = {

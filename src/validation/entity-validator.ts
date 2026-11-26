@@ -109,6 +109,21 @@ export class EntityValidator {
   }
 
   /**
+   * Indian Unified Payments Interface (UPI) Unique Transaction Reference (UTR) Validator
+   * Strict 12-digit numeric constraint established by NPCI for UPI transactions.
+   */
+  public static validateUPIUTR(rawUtr: string): ValidationResult {
+    const cleaned = rawUtr.replace(/[^0-9]/g, '');
+    const isValid = cleaned.length === 12;
+
+    return {
+      isValid,
+      normalized: cleaned,
+      reason: isValid ? undefined : `UPI UTR must be exactly 12 numeric digits (found ${cleaned.length})`,
+    };
+  }
+
+  /**
    * Cleanses and deterministically tags all extracted entities in the payload
    */
   public static validateAndCleanEntities(entities: ExtractedEntities): ExtractedEntities {
@@ -136,8 +151,29 @@ export class EntityValidator {
       });
     }
 
+    // Validate UPI UTR Numbers
+    if (entities.upiUtrNumbers && entities.upiUtrNumbers.length > 0) {
+      entities.upiUtrNumbers = entities.upiUtrNumbers.map((utr) => {
+        const { isValid, normalized, reason } = EntityValidator.validateUPIUTR(utr);
+        if (!isValid) {
+          flags[`utr_${utr}`] = { isValid: false, warning: reason };
+        }
+        return normalized;
+      });
+    }
+
     // Validate GSTINs
-    const gstinKeys = Object.keys(entities).filter((k) => k.toLowerCase().includes('gstin'));
+    if (entities.gstinNumbers && entities.gstinNumbers.length > 0) {
+      entities.gstinNumbers = entities.gstinNumbers.map((gstin) => {
+        const { isValid, normalized, reason } = EntityValidator.validateGSTIN(gstin);
+        if (!isValid) {
+          flags[`gstin_${gstin}`] = { isValid: false, warning: reason };
+        }
+        return normalized;
+      });
+    }
+
+    const gstinKeys = Object.keys(entities).filter((k) => k.toLowerCase().includes('gstin') && k !== 'gstinNumbers');
     for (const key of gstinKeys) {
       const gstinVal = (entities as any)[key];
       if (typeof gstinVal === 'string') {
