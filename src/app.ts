@@ -6,6 +6,7 @@
 import * as http from 'node:http';
 import { ApiRouter } from './server/api-routes.ts';
 import { renderDashboardHtml } from './server/static-ui.ts';
+import { renderPitchIntroHtml } from './server/pitch-intro-ui.ts';
 
 export const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 4321;
 
@@ -38,6 +39,14 @@ export function createServer(): http.Server {
       return;
     }
 
+    // 2b. Serve Pitch Visual Opener (/pitch) for Video Scene 1
+    if (url.pathname === '/pitch' && req.method === 'GET') {
+      const html = renderPitchIntroHtml();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
+
     // 3. Delegate to REST API Router (/v1/...)
     const handled = await ApiRouter.handleRequest(req, res, url);
     if (handled) return;
@@ -55,6 +64,7 @@ if (process.argv[1] && process.argv[1].endsWith('app.ts')) {
   server.listen(PORT, () => {
     console.log(`\n================================================================`);
     console.log(`🚀 PERISKOPE MULTIMODAL INTELLIGENCE PIPELINE RUNNING`);
+    console.log(`   Pitch Opener Slide:    http://localhost:${PORT}/pitch`);
     console.log(`   Interactive Dashboard: http://localhost:${PORT}`);
     console.log(`   API Endpoint Base:     http://localhost:${PORT}/v1`);
     console.log(`   Health Status:         http://localhost:${PORT}/health`);
