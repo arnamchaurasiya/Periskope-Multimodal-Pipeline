@@ -184,6 +184,15 @@ async function runPhase5Tests() {
     assert(telemetryRes.data.diskBytesWritten === 0, 'Telemetry confirms 0 disk bytes written across entire run');
     assert(telemetryRes.data.totalIndexedMedia >= 1, 'Telemetry confirms active tsvector media index');
 
+    // Test 9: Real Voice Note Audio Streaming (/v1/audio/:key)
+    console.log('\n[Test 9] Real OGG Opus Voice Note Audio Serving...');
+    assert(processRes.data.payload.audioUrl === '/v1/audio/logistics', 'Logistics voice payload includes playable audioUrl');
+    const audioRes = await httpRequest(TEST_PORT, '/v1/audio/logistics');
+    assert(audioRes.status === 200, 'HTTP 200 OK from /v1/audio/logistics');
+    assert(audioRes.headers['content-type']?.includes('audio/ogg') === true, 'Content-Type is audio/ogg; codecs=opus');
+    const noiseAudioRes = await httpRequest(TEST_PORT, '/v1/audio/logistics_noise');
+    assert(noiseAudioRes.status === 200, 'HTTP 200 OK from /v1/audio/logistics_noise');
+
   } catch (err: any) {
     console.error('Unexpected test exception:', err);
     failed++;

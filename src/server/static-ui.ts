@@ -904,9 +904,29 @@ export function renderDashboardHtml(): string {
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    function seekAudio(startMs, wordElement) {
+    function formatAudioTime(seconds) {
+      if (!seconds || isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return mins + ':' + (secs < 10 ? '0' : '') + secs;
+    }
+
+    function seekAudio(startMs, wordElement, audioId) {
       document.querySelectorAll('.word-token').forEach(w => w.classList.remove('active'));
       wordElement.classList.add('active');
+      const audio = audioId ? document.getElementById(audioId) : null;
+      if (audio) {
+        if (activeAudio && activeAudio !== audio) {
+          activeAudio.pause();
+          const prevBtn = document.querySelector('[data-audio-btn="' + activeAudio.id + '"]');
+          if (prevBtn) prevBtn.innerText = '▶';
+        }
+        activeAudio = audio;
+        audio.currentTime = startMs / 1000;
+        audio.play().catch(() => {});
+        const btn = document.querySelector('[data-audio-btn="' + audioId + '"]');
+        if (btn) btn.innerText = '⏸';
+      }
       showToast('Audio jumped to ' + (startMs / 1000).toFixed(2) + 's (' + wordElement.innerText + ')', '▶️');
     }
 
@@ -1000,11 +1020,14 @@ export function renderDashboardHtml(): string {
         : 'Rahul Sharma (Corporate HR • Plum Account)';
       const transcriptId = 'transcript_' + data.extractionId;
 
+      const audioId = 'audio_' + data.extractionId;
+      const totalDurationLabel = formatAudioTime(payload.durationSeconds || 20);
+
       // Word tokens HTML
       let wordsHtml = '';
       if (payload.wordTimestamps && payload.wordTimestamps.length > 0) {
         wordsHtml = payload.wordTimestamps.map(w => 
-          \`<span class="word-token" onclick="seekAudio(\${w.startMs}, this)">\${w.word}</span>\`
+          \`<span class="word-token" data-start-ms="\${w.startMs}" data-end-ms="\${w.endMs}" onclick="seekAudio(\${w.startMs}, this, '\${audioId}')">\${w.word}</span>\`
         ).join(' ');
       } else {
         wordsHtml = payload.executiveSummary;
@@ -1045,9 +1068,14 @@ export function renderDashboardHtml(): string {
 
         \${isVoice ? \`
           <div class="audio-player-container">
-            <button class="play-btn" onclick="playMockAudio(this)">▶</button>
-            <div class="audio-progress"><div class="audio-progress-bar"></div></div>
-            <span class="audio-time-label">0:14 / 0:14</span>
+            <audio id="\${audioId}" src="\${payload.audioUrl || ''}" preload="auto"
+              ontimeupdate="onAudioTimeUpdate(this, '\${transcriptId}')"
+              onended="onAudioEnded(this)"></audio>
+            <button class="play-btn" data-audio-btn="\${audioId}" onclick="toggleAudioPlayback(this, '\${audioId}')">▶</button>
+            <div class="audio-progress" onclick="seekAudioBar(event, this, '\${audioId}')">
+              <div class="audio-progress-bar" data-audio-bar="\${audioId}"></div>
+            </div>
+            <span class="audio-time-label" data-audio-time="\${audioId}">0:00 / \${totalDurationLabel}</span>
           </div>
         \` : \`
           <div style="background-color: #1e293b; padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
@@ -1106,24 +1134,73 @@ export function renderDashboardHtml(): string {
       feed.scrollTop = feed.scrollHeight;
     }
 
-    // Mock Audio Player Animation
-    function playMockAudio(btn) {
-      if (btn.innerText === '▶') {
-        btn.innerText = '⏸';
-        const bar = btn.parentElement.querySelector('.audio-progress-bar');
-        let width = 0;
-        const interval = setInterval(() => {
-          width += 5;
-          bar.style.width = width + '%';
-          if (width >= 100) {
-            clearInterval(interval);
-            btn.innerText = '▶';
-            bar.style.width = '0%';
-          }
-        }, 150);
+    // Real HTML5 Audio Playback + Live Karaoke Sync
+    function toggleAudioPlayback(btn, audioId) {
+      const audio = document.getElementById(audioId);
+      if (!audio) return;
+
+      if (audio.paused) {
+        if (activeAudio && activeAudio !== audio) {
+          activeAudio.pause();
+          const prevBtn = document.querySelector('[data-audio-btn="' + activeAudio.id + '"]');
+          if (prevBtn) prevBtn.innerText = '▶';
+        }
+        activeAudio = audio;
+        audio.play().then(() => {
+          btn.innerText = '⏸';
+        }).catch((err) => {
+          showToast('Audio playback failed: ' + err.message, '❌');
+        });
       } else {
+        audio.pause();
         btn.innerText = '▶';
       }
+    }
+
+    function seekAudioBar(event, container, audioId) {
+      const audio = document.getElementById(audioId);
+      if (!audio || !audio.duration) return;
+      const rect = container.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+      if (audio.paused) {
+        toggleAudioPlayback(document.querySelector('[data-audio-btn="' + audioId + '"]'), audioId);
+      }
+    }
+
+    function onAudioTimeUpdate(audio, transcriptId) {
+      const bar = document.querySelector('[data-audio-bar="' + audio.id + '"]');
+      const label = document.querySelector('[data-audio-time="' + audio.id + '"]');
+      const dur = audio.duration || 0;
+      if (bar && dur > 0) {
+        bar.style.width = ((audio.currentTime / dur) * 100) + '%';
+      }
+      if (label) {
+        label.innerText = formatAudioTime(audio.currentTime) + ' / ' + formatAudioTime(dur);
+      }
+
+      // Live word highlight in expanded transcript
+      const box = document.getElementById(transcriptId);
+      if (box) {
+        const currentMs = audio.currentTime * 1000;
+        box.querySelectorAll('.word-token').forEach(el => {
+          const s = Number(el.getAttribute('data-start-ms'));
+          const e = Number(el.getAttribute('data-end-ms'));
+          if (currentMs >= s && currentMs <= e) {
+            el.classList.add('active');
+          } else {
+            el.classList.remove('active');
+          }
+        });
+      }
+    }
+
+    function onAudioEnded(audio) {
+      const btn = document.querySelector('[data-audio-btn="' + audio.id + '"]');
+      const bar = document.querySelector('[data-audio-bar="' + audio.id + '"]');
+      if (btn) btn.innerText = '▶';
+      if (bar) bar.style.width = '0%';
+      document.querySelectorAll('.word-token').forEach(w => w.classList.remove('active'));
     }
 
     // Update Telemetry & Inspector Box

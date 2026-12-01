@@ -48,6 +48,7 @@ export interface ExtractedMultimodalPayload {
   entities: ExtractedEntities;
   recommendedActions: RecommendedAction[];
   wordTimestamps?: WordTimestamp[];
+  audioUrl?: string;
   audioBase64?: string;
   imageBase64?: string;
 }

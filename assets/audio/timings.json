@@ -1,0 +1,660 @@
+{
+  "logistics": {
+    "durationSec": 20.26,
+    "boundariesCount": 53,
+    "boundaries": [
+      {
+        "spoken": "भैया",
+        "startMs": 96,
+        "endMs": 489
+      },
+      {
+        "spoken": "invoice",
+        "startMs": 709,
+        "endMs": 1160
+      },
+      {
+        "spoken": "number",
+        "startMs": 1161,
+        "endMs": 1600
+      },
+      {
+        "spoken": "double",
+        "startMs": 1600,
+        "endMs": 1947
+      },
+      {
+        "spoken": "nine",
+        "startMs": 1948,
+        "endMs": 2248
+      },
+      {
+        "spoken": "zero",
+        "startMs": 2249,
+        "endMs": 2619
+      },
+      {
+        "spoken": "two",
+        "startMs": 2631,
+        "endMs": 2781
+      },
+      {
+        "spoken": "का",
+        "startMs": 2746,
+        "endMs": 2919
+      },
+      {
+        "spoken": "delivery",
+        "startMs": 2931,
+        "endMs": 3463
+      },
+      {
+        "spoken": "Pune",
+        "startMs": 3730,
+        "endMs": 4054
+      },
+      {
+        "spoken": "warehouse",
+        "startMs": 4054,
+        "endMs": 4690
+      },
+      {
+        "spoken": "gate",
+        "startMs": 4725,
+        "endMs": 5014
+      },
+      {
+        "spoken": "three",
+        "startMs": 5061,
+        "endMs": 5350
+      },
+      {
+        "spoken": "पे",
+        "startMs": 5385,
+        "endMs": 5547
+      },
+      {
+        "spoken": "reject",
+        "startMs": 5547,
+        "endMs": 5905
+      },
+      {
+        "spoken": "हो",
+        "startMs": 5906,
+        "endMs": 6056
+      },
+      {
+        "spoken": "गया",
+        "startMs": 6056,
+        "endMs": 6345
+      },
+      {
+        "spoken": "है",
+        "startMs": 6739,
+        "endMs": 7016
+      },
+      {
+        "spoken": "गाड़ी",
+        "startMs": 7812,
+        "endMs": 8182
+      },
+      {
+        "spoken": "number",
+        "startMs": 8182,
+        "endMs": 8563
+      },
+      {
+        "spoken": "M",
+        "startMs": 8645,
+        "endMs": 8830
+      },
+      {
+        "spoken": "H",
+        "startMs": 8900,
+        "endMs": 9189
+      },
+      {
+        "spoken": "1",
+        "startMs": 9247,
+        "endMs": 9455
+      },
+      {
+        "spoken": "2",
+        "startMs": 9456,
+        "endMs": 9710
+      },
+      {
+        "spoken": "R",
+        "startMs": 9756,
+        "endMs": 9975
+      },
+      {
+        "spoken": "N",
+        "startMs": 10069,
+        "endMs": 10219
+      },
+      {
+        "spoken": "8",
+        "startMs": 10300,
+        "endMs": 10531
+      },
+      {
+        "spoken": "8",
+        "startMs": 10636,
+        "endMs": 10867
+      },
+      {
+        "spoken": "4",
+        "startMs": 10891,
+        "endMs": 11215
+      },
+      {
+        "spoken": "1",
+        "startMs": 11331,
+        "endMs": 11539
+      },
+      {
+        "spoken": "फंसी",
+        "startMs": 11539,
+        "endMs": 11955
+      },
+      {
+        "spoken": "हुई",
+        "startMs": 11956,
+        "endMs": 12233
+      },
+      {
+        "spoken": "है",
+        "startMs": 12233,
+        "endMs": 12499
+      },
+      {
+        "spoken": "guard",
+        "startMs": 12754,
+        "endMs": 13089
+      },
+      {
+        "spoken": "बोल",
+        "startMs": 13090,
+        "endMs": 13379
+      },
+      {
+        "spoken": "रहा",
+        "startMs": 13379,
+        "endMs": 13691
+      },
+      {
+        "spoken": "है",
+        "startMs": 13703,
+        "endMs": 13911
+      },
+      {
+        "spoken": "physical",
+        "startMs": 13935,
+        "endMs": 14421
+      },
+      {
+        "spoken": "E-Way",
+        "startMs": 14490,
+        "endMs": 14814
+      },
+      {
+        "spoken": "bill",
+        "startMs": 14826,
+        "endMs": 15057
+      },
+      {
+        "spoken": "3",
+        "startMs": 15081,
+        "endMs": 15381
+      },
+      {
+        "spoken": "4",
+        "startMs": 15405,
+        "endMs": 15682
+      },
+      {
+        "spoken": "9",
+        "startMs": 15682,
+        "endMs": 15913
+      },
+      {
+        "spoken": "2",
+        "startMs": 15914,
+        "endMs": 16180
+      },
+      {
+        "spoken": "8",
+        "startMs": 16273,
+        "endMs": 16516
+      },
+      {
+        "spoken": "1",
+        "startMs": 16620,
+        "endMs": 16816
+      },
+      {
+        "spoken": "7",
+        "startMs": 16840,
+        "endMs": 17175
+      },
+      {
+        "spoken": "2",
+        "startMs": 17187,
+        "endMs": 17487
+      },
+      {
+        "spoken": "9",
+        "startMs": 17592,
+        "endMs": 17835
+      },
+      {
+        "spoken": "3",
+        "startMs": 17835,
+        "endMs": 18135
+      },
+      {
+        "spoken": "8",
+        "startMs": 18206,
+        "endMs": 18449
+      },
+      {
+        "spoken": "1",
+        "startMs": 18576,
+        "endMs": 18761
+      },
+      {
+        "spoken": "चाहिए",
+        "startMs": 18796,
+        "endMs": 19293
+      }
+    ]
+  },
+  "healthcare": {
+    "durationSec": 12.61,
+    "boundariesCount": 27,
+    "boundaries": [
+      {
+        "spoken": "Patient",
+        "startMs": 98,
+        "endMs": 482
+      },
+      {
+        "spoken": "Rahul",
+        "startMs": 530,
+        "endMs": 902
+      },
+      {
+        "spoken": "Sharma",
+        "startMs": 903,
+        "endMs": 1347
+      },
+      {
+        "spoken": "admitted",
+        "startMs": 1396,
+        "endMs": 1936
+      },
+      {
+        "spoken": "to",
+        "startMs": 2021,
+        "endMs": 2171
+      },
+      {
+        "spoken": "Apollo",
+        "startMs": 2189,
+        "endMs": 2609
+      },
+      {
+        "spoken": "Mumbai",
+        "startMs": 2646,
+        "endMs": 3054
+      },
+      {
+        "spoken": "for",
+        "startMs": 3066,
+        "endMs": 3330
+      },
+      {
+        "spoken": "emergency",
+        "startMs": 3415,
+        "endMs": 4040
+      },
+      {
+        "spoken": "appendectomy",
+        "startMs": 4100,
+        "endMs": 4989
+      },
+      {
+        "spoken": "cashless",
+        "startMs": 5302,
+        "endMs": 5710
+      },
+      {
+        "spoken": "pre-authorization",
+        "startMs": 5723,
+        "endMs": 6720
+      },
+      {
+        "spoken": "form",
+        "startMs": 6720,
+        "endMs": 7116
+      },
+      {
+        "spoken": "attached",
+        "startMs": 7165,
+        "endMs": 7645
+      },
+      {
+        "spoken": "under",
+        "startMs": 7718,
+        "endMs": 8018
+      },
+      {
+        "spoken": "policy",
+        "startMs": 8018,
+        "endMs": 8570
+      },
+      {
+        "spoken": "U",
+        "startMs": 8571,
+        "endMs": 8775
+      },
+      {
+        "spoken": "H",
+        "startMs": 8872,
+        "endMs": 9136
+      },
+      {
+        "spoken": "I",
+        "startMs": 9208,
+        "endMs": 9388
+      },
+      {
+        "spoken": "D",
+        "startMs": 9388,
+        "endMs": 9544
+      },
+      {
+        "spoken": "PLUM",
+        "startMs": 9605,
+        "endMs": 9929
+      },
+      {
+        "spoken": "8",
+        "startMs": 10001,
+        "endMs": 10193
+      },
+      {
+        "spoken": "8",
+        "startMs": 10278,
+        "endMs": 10518
+      },
+      {
+        "spoken": "2",
+        "startMs": 10530,
+        "endMs": 10680
+      },
+      {
+        "spoken": "1",
+        "startMs": 10675,
+        "endMs": 10987
+      },
+      {
+        "spoken": "0",
+        "startMs": 10987,
+        "endMs": 11371
+      },
+      {
+        "spoken": "3",
+        "startMs": 11396,
+        "endMs": 11756
+      }
+    ]
+  },
+  "hospitality": {
+    "durationSec": 21.53,
+    "boundariesCount": 48,
+    "boundaries": [
+      {
+        "spoken": "Sir",
+        "startMs": 96,
+        "endMs": 408
+      },
+      {
+        "spoken": "Treebo",
+        "startMs": 617,
+        "endMs": 1010
+      },
+      {
+        "spoken": "Grand",
+        "startMs": 1022,
+        "endMs": 1380
+      },
+      {
+        "spoken": "Indiranagar",
+        "startMs": 1450,
+        "endMs": 2144
+      },
+      {
+        "spoken": "Room",
+        "startMs": 2144,
+        "endMs": 2444
+      },
+      {
+        "spoken": "3",
+        "startMs": 2503,
+        "endMs": 2792
+      },
+      {
+        "spoken": "0",
+        "startMs": 2827,
+        "endMs": 3151
+      },
+      {
+        "spoken": "4",
+        "startMs": 3198,
+        "endMs": 3498
+      },
+      {
+        "spoken": "का",
+        "startMs": 3499,
+        "endMs": 3718
+      },
+      {
+        "spoken": "air",
+        "startMs": 3800,
+        "endMs": 4043
+      },
+      {
+        "spoken": "conditioner",
+        "startMs": 4054,
+        "endMs": 4632
+      },
+      {
+        "spoken": "compressor",
+        "startMs": 4633,
+        "endMs": 5246
+      },
+      {
+        "spoken": "leak",
+        "startMs": 5246,
+        "endMs": 5523
+      },
+      {
+        "spoken": "हो",
+        "startMs": 5524,
+        "endMs": 5686
+      },
+      {
+        "spoken": "गया",
+        "startMs": 5686,
+        "endMs": 5963
+      },
+      {
+        "spoken": "है",
+        "startMs": 6080,
+        "endMs": 6311
+      },
+      {
+        "spoken": "guest",
+        "startMs": 6473,
+        "endMs": 6773
+      },
+      {
+        "spoken": "checkout",
+        "startMs": 6832,
+        "endMs": 7271
+      },
+      {
+        "spoken": "demand",
+        "startMs": 7318,
+        "endMs": 7746
+      },
+      {
+        "spoken": "कर",
+        "startMs": 7758,
+        "endMs": 7931
+      },
+      {
+        "spoken": "रहा",
+        "startMs": 7931,
+        "endMs": 8243
+      },
+      {
+        "spoken": "है",
+        "startMs": 8637,
+        "endMs": 8926
+      },
+      {
+        "spoken": "Urban",
+        "startMs": 9756,
+        "endMs": 10126
+      },
+      {
+        "spoken": "Company",
+        "startMs": 10150,
+        "endMs": 10636
+      },
+      {
+        "spoken": "technician",
+        "startMs": 10648,
+        "endMs": 11168
+      },
+      {
+        "spoken": "ने",
+        "startMs": 11169,
+        "endMs": 11342
+      },
+      {
+        "spoken": "quotation",
+        "startMs": 11342,
+        "endMs": 11897
+      },
+      {
+        "spoken": "number",
+        "startMs": 11898,
+        "endMs": 12326
+      },
+      {
+        "spoken": "T",
+        "startMs": 12326,
+        "endMs": 12580
+      },
+      {
+        "spoken": "R",
+        "startMs": 12662,
+        "endMs": 12881
+      },
+      {
+        "spoken": "B",
+        "startMs": 12881,
+        "endMs": 13112
+      },
+      {
+        "spoken": "V",
+        "startMs": 13125,
+        "endMs": 13344
+      },
+      {
+        "spoken": "E",
+        "startMs": 13449,
+        "endMs": 13599
+      },
+      {
+        "spoken": "N",
+        "startMs": 13599,
+        "endMs": 13784
+      },
+      {
+        "spoken": "4",
+        "startMs": 13842,
+        "endMs": 14108
+      },
+      {
+        "spoken": "0",
+        "startMs": 14108,
+        "endMs": 14466
+      },
+      {
+        "spoken": "9",
+        "startMs": 14502,
+        "endMs": 14721
+      },
+      {
+        "spoken": "1",
+        "startMs": 14814,
+        "endMs": 14999
+      },
+      {
+        "spoken": "दिया",
+        "startMs": 15000,
+        "endMs": 15324
+      },
+      {
+        "spoken": "है",
+        "startMs": 15358,
+        "endMs": 15589
+      },
+      {
+        "spoken": "18,500",
+        "startMs": 15810,
+        "endMs": 17279
+      },
+      {
+        "spoken": "रुपये",
+        "startMs": 17280,
+        "endMs": 17580
+      },
+      {
+        "spoken": "का",
+        "startMs": 17581,
+        "endMs": 17800
+      },
+      {
+        "spoken": "immediate",
+        "startMs": 18009,
+        "endMs": 18553
+      },
+      {
+        "spoken": "maintenance",
+        "startMs": 18587,
+        "endMs": 19304
+      },
+      {
+        "spoken": "ticket",
+        "startMs": 19317,
+        "endMs": 19583
+      },
+      {
+        "spoken": "approval",
+        "startMs": 19629,
+        "endMs": 20126
+      },
+      {
+        "spoken": "चाहिए",
+        "startMs": 20138,
+        "endMs": 20612
+      }
+    ]
+  }
+}

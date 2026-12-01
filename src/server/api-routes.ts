@@ -6,6 +6,9 @@
 
 import * as http from 'node:http';
 import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
+import * as nodePath from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { DomainCategory, ExtractedMultimodalPayload, MediaType, MultimodalExtractionRecord } from '../types/index.ts';
 import { InMemoryAudioTranscoder } from '../audio/transcoder.ts';
 import { MultilingualSttEngine } from '../audio/stt-engine.ts';
@@ -15,6 +18,25 @@ import { EntityValidator } from '../validation/entity-validator.ts';
 import { SearchVectorIndex } from '../search/search-index.ts';
 import { AutomationEngine } from '../automation/automation-engine.ts';
 import { PeriskopeMcpServer } from '../mcp/mcp-server.ts';
+
+const AUDIO_DIR = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '../../assets/audio');
+const AUDIO_MEMORY_CACHE = new Map<string, Buffer>();
+
+const ALLOWED_AUDIO_KEYS = new Set(['logistics', 'logistics_noise', 'healthcare', 'hospitality']);
+
+function getVoiceSampleBuffer(key: string): Buffer | null {
+  if (!ALLOWED_AUDIO_KEYS.has(key)) return null;
+  const cached = AUDIO_MEMORY_CACHE.get(key);
+  if (cached) return cached;
+
+  const filePath = nodePath.join(AUDIO_DIR, `${key}.ogg`);
+  if (fs.existsSync(filePath)) {
+    const buf = fs.readFileSync(filePath);
+    AUDIO_MEMORY_CACHE.set(key, buf);
+    return buf;
+  }
+  return null;
+}
 
 export class ApiRouter {
   /**
@@ -83,10 +105,24 @@ export class ApiRouter {
         let confidenceScore = 0.97;
 
         if (mediaType === 'VOICE_NOTE') {
-          // 1. Synthesize/transcode audio in RAM (Zero-Disk)
-          const rawAudio = InMemoryAudioTranscoder.createSyntheticWavBuffer(16000, 1, 16, 2.0);
-          const transcodeResult = await InMemoryAudioTranscoder.transcodeTo16kHzWav(rawAudio);
+          const audioKey =
+            domain === 'LOGISTICS'
+              ? body.simulateNoise
+                ? 'logistics_noise'
+                : 'logistics'
+              : domain === 'HOSPITALITY'
+              ? 'hospitality'
+              : 'healthcare';
+
+          // 1. Load real OGG Opus voice sample (if present) and transcode in RAM (Zero-Disk)
+          const realOgg = getVoiceSampleBuffer(audioKey);
+          const rawAudio = realOgg || InMemoryAudioTranscoder.createSyntheticWavBuffer(16000, 1, 16, 2.0);
+          const transcodeResult = await InMemoryAudioTranscoder.transcodeTo16kHzWav(
+            rawAudio,
+            realOgg ? 'ogg' : 'wav'
+          );
           transcodeLatencyMs = transcodeResult.latencyMs;
+          const audioUrl = `/v1/audio/${audioKey}`;
 
           // 2. Multilingual STT with domain keyterm boosting
           const boostKeywords =
@@ -113,7 +149,8 @@ export class ApiRouter {
           if (domain === 'LOGISTICS') {
             extractedPayload = {
               mediaType: 'VOICE_NOTE',
-              durationSeconds: 14.0,
+              durationSeconds: 20.26,
+              audioUrl,
               languageDetected: detectedLanguage,
               overallConfidence: confidenceScore,
               executiveSummary: 'Driver at Pune Warehouse Gate #3 reports consignment on truck MH-12-RN-8841 rejected for Invoice #INV-9902 due to missing physical copy of E-Way Bill 349281729381.',
@@ -165,7 +202,8 @@ export class ApiRouter {
           } else if (domain === 'HOSPITALITY') {
             extractedPayload = {
               mediaType: 'VOICE_NOTE',
-              durationSeconds: 15.0,
+              durationSeconds: 21.53,
+              audioUrl,
               languageDetected: detectedLanguage,
               overallConfidence: confidenceScore,
               executiveSummary: 'Treebo Grand Indiranagar property manager reports severe AC compressor failure and refrigerant leak in Room 304. Vendor quotation #TRB-VEN-4091 from CoolAir Solutions for INR 18,500 requires immediate approval.',
@@ -217,7 +255,8 @@ export class ApiRouter {
           } else {
             extractedPayload = {
               mediaType: 'VOICE_NOTE',
-              durationSeconds: 22.0,
+              durationSeconds: 12.61,
+              audioUrl,
               languageDetected: 'en-IN',
               overallConfidence: confidenceScore,
               executiveSummary: 'Emergency cashless pre-authorization request for patient Rahul Sharma (UHID: PLUM-882103) at Apollo Mumbai.',
@@ -410,7 +449,44 @@ export class ApiRouter {
     }
 
     // ------------------------------------------------------------------------
-    // 6. GET /v1/telemetry
+    // 6. GET /v1/audio/:key (Serves real OGG Opus voice note audio with Range support)
+    // ------------------------------------------------------------------------
+    if (path.startsWith('/v1/audio/') && method === 'GET') {
+      const key = path.split('/')[3] || '';
+      const audioBuffer = getVoiceSampleBuffer(key);
+      if (!audioBuffer) {
+        sendJson(404, { error: `Audio clip not found: ${key}` });
+        return true;
+      }
+
+      const total = audioBuffer.length;
+      const range = req.headers.range;
+      if (range) {
+        const match = range.match(/bytes=(\d+)-(\d*)/);
+        const start = match ? parseInt(match[1], 10) : 0;
+        const end = match && match[2] ? Math.min(parseInt(match[2], 10), total - 1) : total - 1;
+        const chunk = audioBuffer.subarray(start, end + 1);
+        res.writeHead(206, {
+          'Content-Type': 'audio/ogg; codecs=opus',
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': chunk.length,
+        });
+        res.end(chunk);
+        return true;
+      }
+
+      res.writeHead(200, {
+        'Content-Type': 'audio/ogg; codecs=opus',
+        'Accept-Ranges': 'bytes',
+        'Content-Length': total,
+      });
+      res.end(audioBuffer);
+      return true;
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. GET /v1/telemetry
     // ------------------------------------------------------------------------
     if (path === '/v1/telemetry' && method === 'GET') {
       const allRecords = SearchVectorIndex.getAllRecords();
