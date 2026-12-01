@@ -61,7 +61,7 @@ export function createServer(): http.Server {
 
 if (process.argv[1] && process.argv[1].endsWith('app.ts')) {
   const server = createServer();
-  server.listen(PORT, () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`\n================================================================`);
     console.log(`🚀 PERISKOPE MULTIMODAL INTELLIGENCE PIPELINE RUNNING`);
     console.log(`   Pitch Opener Slide:    http://localhost:${PORT}/pitch`);
