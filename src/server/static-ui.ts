@@ -38,7 +38,14 @@ export function renderDashboardHtml(): string {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-primary);
       color: var(--text-primary);
+      margin: 0;
+    }
+    #dashboardView {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
       height: 100vh;
+      width: 100%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -652,7 +659,7 @@ export function renderDashboardHtml(): string {
   </style>
 </head>
 <body>
-
+  <div id="dashboardView">
   <!-- Top Navigation Header -->
   <header>
     <div class="brand-section">
@@ -671,6 +678,9 @@ export function renderDashboardHtml(): string {
 
     <!-- Live Telemetry Badges -->
     <div class="telemetry-group">
+      <button type="button" class="btn" style="padding: 4px 10px; font-size: 11px; border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7;" onclick="if (window.navigatePeriskopeView) { window.navigatePeriskopeView('pitch'); } else { window.location.href='/pitch'; }">
+        ← Pitch Slide
+      </button>
       <div class="telemetry-chip">
         <span>⚡</span> ZERO-DISK: 0 BYTES DISK
       </div>
@@ -843,6 +853,7 @@ export function renderDashboardHtml(): string {
   <div class="toast" id="toastNotification">
     <span id="toastIcon">✅</span>
     <span id="toastMessage">Action completed successfully</span>
+  </div>
   </div>
 
   <!-- Frontend Logic Script -->

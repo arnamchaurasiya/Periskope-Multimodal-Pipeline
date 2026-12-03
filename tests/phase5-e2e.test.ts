@@ -87,11 +87,13 @@ async function runPhase5Tests() {
     assert(dashboard.rawText.includes('Mumbai-Pune Fast Freight Ops'), 'Dashboard HTML contains chat timeline');
 
     // Test 2b: GET /pitch (Visual Hook & Research Opener Slide)
-    console.log('\n[Test 2b] Pitch Visual Opener (/pitch) Serving...');
+    console.log('\n[Test 2b] Pitch Visual Opener (/pitch) & Zero-Refresh SPA Shell...');
     const pitchPage = await httpRequest(TEST_PORT, '/pitch');
     assert(pitchPage.status === 200, 'HTTP 200 OK from /pitch route');
     assert(pitchPage.headers['content-type']?.includes('text/html') === true, 'Content-Type is text/html');
     assert(pitchPage.rawText.includes('Built Fix: Zero-Disk Multimodal Pipeline'), 'Pitch opener contains Before/After diagram');
+    assert(pitchPage.rawText.includes("navigatePeriskopeView('dashboard')"), 'Pitch CTA uses zero-refresh SPA transition');
+    assert(pitchPage.rawText.includes('Mumbai-Pune Fast Freight Ops'), 'Dashboard view pre-mounted in SPA shell for instant switch');
 
     // Test 3: POST /v1/messages/multimodal/process (BlackBuck Voice Note)
     console.log('\n[Test 3] End-to-End Voice Note Processing Pipeline...');

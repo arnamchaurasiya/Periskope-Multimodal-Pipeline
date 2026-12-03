@@ -5,8 +5,7 @@
 
 import * as http from 'node:http';
 import { ApiRouter } from './server/api-routes.ts';
-import { renderDashboardHtml } from './server/static-ui.ts';
-import { renderPitchIntroHtml } from './server/pitch-intro-ui.ts';
+import { renderUnifiedAppHtml } from './server/spa-shell.ts';
 
 export const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 4321;
 
@@ -31,17 +30,17 @@ export function createServer(): http.Server {
       return;
     }
 
-    // 2. Serve Interactive Frontend Dashboard
+    // 2. Serve Interactive Frontend Dashboard (Unified SPA Shell)
     if ((url.pathname === '/' || url.pathname === '/dashboard') && req.method === 'GET') {
-      const html = renderDashboardHtml();
+      const html = renderUnifiedAppHtml('dashboard');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
       return;
     }
 
-    // 2b. Serve Pitch Visual Opener (/pitch) for Video Scene 1
+    // 2b. Serve Pitch Visual Opener (/pitch) in same Unified SPA Shell for zero-refresh navigation
     if (url.pathname === '/pitch' && req.method === 'GET') {
-      const html = renderPitchIntroHtml();
+      const html = renderUnifiedAppHtml('pitch');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
       return;
